@@ -4,7 +4,7 @@
 # For inspecting new laptops before handover to employees (Ubuntu 24 LTS)
 # =============================================================================
 # Usage: sudo bash inspect-new-laptop.sh
-# Output: reports/new-laptop_<timestamp>.txt
+# Output: reports/new-laptop_<inventory>_<recipient>_<timestamp>.txt
 # =============================================================================
 
 set -euo pipefail
@@ -27,7 +27,6 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPORT_DIR="${SCRIPT_DIR}/reports"
 TIMESTAMP=$(date '+%Y%m%d_%H%M%S')
-REPORT_FILE="${REPORT_DIR}/new-laptop_${TIMESTAMP}.txt"
 mkdir -p "$REPORT_DIR"
 
 # Counters
@@ -81,6 +80,11 @@ echo -e "${NC}"
 read -rp "Inventory Number  : " INV_NUMBER
 read -rp "Recipient Name    : " RECIPIENT
 read -rp "Inspector Name    : " INSPECTOR
+
+# --- Build report filename with inventory number and recipient ---
+SAFE_INV=$(echo "${INV_NUMBER:-unknown}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')
+SAFE_RECIPIENT=$(echo "${RECIPIENT:-unknown}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')
+REPORT_FILE="${REPORT_DIR}/new-laptop_${SAFE_INV}_${SAFE_RECIPIENT}_${TIMESTAMP}.txt"
 
 echo ""
 echo -e "${GREEN}Starting inspection...${NC}"

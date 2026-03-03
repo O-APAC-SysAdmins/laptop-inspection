@@ -4,7 +4,7 @@
 # For inspecting laptops returned by departing employees (Ubuntu 24 LTS)
 # =============================================================================
 # Usage: sudo bash inspect-clearance.sh
-# Output: reports/clearance_<timestamp>.txt
+# Output: reports/clearance_<inventory>_<timestamp>.txt
 # =============================================================================
 
 set -euo pipefail
@@ -27,7 +27,6 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPORT_DIR="${SCRIPT_DIR}/reports"
 TIMESTAMP=$(date '+%Y%m%d_%H%M%S')
-REPORT_FILE="${REPORT_DIR}/clearance_${TIMESTAMP}.txt"
 mkdir -p "$REPORT_DIR"
 
 # Counters
@@ -81,6 +80,10 @@ echo -e "${NC}"
 read -rp "Inventory Number  : " INV_NUMBER
 read -rp "Inspector Name    : " INSPECTOR
 read -rp "Physical Notes    : " PHYSICAL_NOTES
+
+# --- Build report filename with inventory number ---
+SAFE_INV=$(echo "${INV_NUMBER:-unknown}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')
+REPORT_FILE="${REPORT_DIR}/clearance_${SAFE_INV}_${TIMESTAMP}.txt"
 
 echo ""
 echo -e "${GREEN}Starting hardware inspection...${NC}"
